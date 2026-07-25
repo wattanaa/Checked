@@ -44,22 +44,22 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "smart_checkin_db"
                 )
-                    .addCallback(DatabaseCallback())
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
-                instance
-            }
-        }
 
-        private class DatabaseCallback : RoomDatabase.Callback() {
-            override fun onCreate(db: SupportSQLiteDatabase) {
-                super.onCreate(db)
-                INSTANCE?.let { database ->
-                    CoroutineScope(Dispatchers.IO).launch {
-                        populateInitialData(database)
+                // Ensure initial seed data is populated asynchronously on IO thread
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        if (instance.eventDao().getEventById("EVT-2026-001") == null) {
+                            populateInitialData(instance)
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
                 }
+
+                instance
             }
         }
 

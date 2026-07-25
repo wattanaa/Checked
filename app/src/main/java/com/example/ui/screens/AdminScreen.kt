@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.entity.CheckInEntity
 import com.example.data.entity.EventEntity
 import com.example.data.entity.StudentEntity
+import com.example.ui.components.DashboardSummaryView
 import com.example.ui.components.GlassCard
 import com.example.ui.components.StatCard
 import com.example.viewmodel.AdminViewModel
@@ -343,114 +344,39 @@ fun DashboardContent(
     val absentCount = (totalStudents - checkedInCount).coerceAtLeast(0)
     val lateCount = activeEventCheckIns.count { it.status == "LATE" }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item {
+            DashboardSummaryView(
+                totalStudents = totalStudents,
+                checkedInCount = checkedInCount,
+                remainingCount = absentCount,
+                lateCount = lateCount,
+                eventName = activeEvent?.name,
+                onManualCheckIn = onOpenManualCheckIn,
+                onExportReport = onOpenExport
+            )
+        }
+
+        // Recent Activity Feed Header
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text("System Overview", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        text = "Realtime attendance analytics for ${activeEvent?.name ?: "All Events"}",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onOpenManualCheckIn, shape = RoundedCornerShape(12.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Manual Check-in", fontSize = 12.sp)
-                    }
-
-                    OutlinedButton(onClick = onOpenExport, shape = RoundedCornerShape(12.dp)) {
-                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Export CSV", fontSize = 12.sp)
-                    }
-                }
+                Text(
+                    text = "Recent Check-in Activity",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "${activeEventCheckIns.size} Total Scans",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
-        }
-
-        // Stats Cards Grid
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "Total Roster",
-                        value = "$totalStudents",
-                        subtitle = "Registered Students",
-                        icon = Icons.Default.Groups,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "Checked In",
-                        value = "$checkedInCount",
-                        subtitle = "${if (totalStudents > 0) (checkedInCount * 100 / totalStudents) else 0}% Attendance",
-                        icon = Icons.Default.CheckCircle,
-                        iconTint = Color(0xFF10B981),
-                        containerColor = Color(0xFFECFDF5)
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "Absent",
-                        value = "$absentCount",
-                        subtitle = "Not Yet Scanned",
-                        icon = Icons.Default.PersonOff,
-                        iconTint = Color(0xFFEF4444),
-                        containerColor = Color(0xFFFEF2F2)
-                    )
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        title = "Late Arrivals",
-                        value = "$lateCount",
-                        subtitle = "After 15 min buffer",
-                        icon = Icons.Default.Schedule,
-                        iconTint = Color(0xFFF59E0B),
-                        containerColor = Color(0xFFFFFBEB)
-                    )
-                }
-            }
-        }
-
-        // Live Attendance Progress Bar
-        item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    Text("Attendance Rate", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    val ratio = if (totalStudents > 0) checkedInCount.toFloat() / totalStudents else 0f
-                    LinearProgressIndicator(
-                        progress = { ratio },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(12.dp)
-                            .clip(RoundedCornerShape(6.dp)),
-                        color = Color(0xFF10B981),
-                        trackColor = Color.LightGray.copy(alpha = 0.3f)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "$checkedInCount of $totalStudents students present (${(ratio * 100).toInt()}%)",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        // Recent Activity Feed
-        item {
-            Text("Recent Check-in Logs", fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
 
         items(checkIns.take(10)) { checkIn ->

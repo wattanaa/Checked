@@ -1,0 +1,6 @@
+{
+  "name": "Smart Check-in",
+  "description": "Smart Event Check-in System featuring 60-second rotating QR security, Kiosk display mode, Student Mobile scanner, Anti-cheating controls, Live Admin Dashboard, and Room database.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
